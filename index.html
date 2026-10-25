@@ -222,7 +222,11 @@ form.f .row{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:cen
 .gtab tr.gm th{background:linear-gradient(var(--red-l),var(--red));color:#fff;font:700 12.5px var(--f-head);text-transform:uppercase;letter-spacing:.03em}
 .gtab td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
 .gtab tr.past td{opacity:.55}
+.gtab tr.hid td{opacity:.4;background:#f7f7f7}
+.gtab tr.hid td.ga{opacity:1}
+.ghid{background:#f3f3f3;border:1px dashed #ccc;padding:6px 10px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .gtab td.ga{white-space:nowrap}
+.gtab td.ga .btn{margin-right:3px}
 .gtab .confirm{display:inline-flex;margin:0 0 0 4px}
 .dcal{display:flex;gap:6px}.dcal input{flex:1;min-width:0}.dcal select{width:auto!important}
 .dconv{color:#2e7d32;font-size:11.5px;min-height:1em}
@@ -352,6 +356,7 @@ footer a,footer .lk{color:#fff}
           <h3>Sắp tới (90 ngày)</h3>
           <ul class="gsoon" id="gSoon"></ul>
           <h3 class="gyh"><button class="btn sm" type="button" data-gyear="-1" aria-label="Năm trước">‹</button> <span id="gYearLbl"></span> <button class="btn sm" type="button" data-gyear="1" aria-label="Năm sau">›</button></h3>
+          <p class="ghid" id="gHidInfo" hidden></p>
           <div style="overflow-x:auto"><table class="gtab"><thead><tr><th>Ngày âm</th><th>Dương lịch</th><th>Người được giỗ</th><th>Lo giỗ · nơi cúng · ghi chú</th><th></th></tr></thead><tbody id="gTable"></tbody></table></div>
         </div>
       </div>
@@ -893,7 +898,11 @@ return {s2l,l2s,canChi,THANG,gioDate};})();
 
 /* ================= LỊCH GIỖ HẰNG NĂM ================= */
 const WD=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
-let gioYear=null,gioEdit=null,gioDel=null;
+let gioYear=null,gioEdit=null,gioDel=null,gioShowHid=false;
+const GHK='giapha-gio-an';
+const gKey=g=>g.pid||g.id;
+function gioHidden(){try{return new Set(JSON.parse(store.get(GHK)||'[]'));}catch(_){return new Set();}}
+function gioSetHidden(S){store.set(GHK,JSON.stringify([...S]));}
 const fmtD=d=>`${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
 const today0=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate());};
 function gioSeed(){return [
@@ -919,7 +928,8 @@ function renderGio(){
   $('gToday').innerHTML=`Hôm nay <b>${WD[t.getDay()]}, ${fmtD(t)}</b> · âm lịch <b>${ld} tháng ${AL.THANG[lm]}</b> năm <b>${AL.canChi(ly)}</b>`;
   const L=gioAll();
   // sắp tới 90 ngày
-  const up=L.map(g=>({g,n:nextGio(g,t)})).filter(x=>x.n).sort((a,b)=>a.n.date-b.n.date);
+  const HID=gioHidden();
+  const up=L.filter(g=>!HID.has(gKey(g))).map(g=>({g,n:nextGio(g,t)})).filter(x=>x.n).sort((a,b)=>a.n.date-b.n.date);
   const soon=up.filter(x=>(x.n.date-t)/864e5<=90);
   $('gSoon').innerHTML=soon.length?soon.map(({g,n})=>{const days=Math.round((n.date-t)/864e5);
     return `<li class="gcard${days<=7?' near':''}"><div class="gd"><b>${n.date.getDate()}/${n.date.getMonth()+1}</b><span>${WD[n.date.getDay()]}</span></div>
@@ -927,15 +937,19 @@ function renderGio(){
     :'<li class="meta">Không có đám giỗ nào trong 90 ngày tới.</li>';
   // cả năm theo tháng âm
   $('gYearLbl').textContent=`Năm ${AL.canChi(gioYear)} (âm lịch ${gioYear})`;
-  const rows=L.map(g=>({g,dt:AL.gioDate(g.d,g.m,gioYear)})).sort((a,b)=>(a.g.m-b.g.m)||(a.g.d-b.g.d));
+  const nHid=L.filter(g=>HID.has(gKey(g))).length;
+  $('gHidInfo').hidden=!nHid;
+  $('gHidInfo').innerHTML=nHid?`Bạn đang ẩn <b>${nHid}</b> đám giỗ (chỉ trên máy này). <button class="btn sm" type="button" data-gshowhid="1">${gioShowHid?'Giấu các mục đã ẩn':'Xem các mục đã ẩn'}</button> <button class="btn sm" type="button" data-gunhideall="1">Hiện lại tất cả</button>`:'';
+  const rows=L.filter(g=>gioShowHid||!HID.has(gKey(g))).map(g=>({g,dt:AL.gioDate(g.d,g.m,gioYear)})).sort((a,b)=>(a.g.m-b.g.m)||(a.g.d-b.g.d));
   let h='';let lastM=0;
   rows.forEach(({g,dt})=>{
     if(g.m!==lastM){h+=`<tr class="gm"><th colspan="5">Tháng ${AL.THANG[g.m]}</th></tr>`;lastM=g.m;}
     const past=dt&&dt<t&&gioYear===ly;
-    h+=`<tr class="${past?'past':''}"><td class="num">${g.d}/${g.m}</td><td class="num">${dt?(dt.getDay()===0?'CN':'T'+(dt.getDay()+1))+' '+fmtD(dt):'—'}</td>
+    const hid=HID.has(gKey(g));
+    h+=`<tr class="${past?'past':''}${hid?' hid':''}"><td class="num">${g.d}/${g.m}</td><td class="num">${dt?(dt.getDay()===0?'CN':'T'+(dt.getDay()+1))+' '+fmtD(dt):'—'}</td>
       <td><b>${g.pid&&g.pid!=='I1'&&P[g.pid]?`<button class="lk" type="button" data-p="${g.pid}">${esc(gioNameOf(g))}</button>`:g.pid&&SPOUSE_BY_ID[g.pid]?`<button class="lk" type="button" data-sp="${esc(g.pid)}">${esc(gioNameOf(g))}</button>`:esc(gioNameOf(g))}</b>${g.check?' <span class="mk warn">Cần xác nhận</span>':''}${g.auto?' <span class="mk">Theo ngày mất</span>':''}<br><span class="meta">${esc(gioInfo(g))}</span></td>
       <td>${g.host?'Lo giỗ: '+esc(g.host)+'<br>':''}${g.place?esc(g.place)+'<br>':''}<span class="meta">${esc(g.note||'')}</span></td>
-      <td class="ga">${isAdmin()?`<button class="btn sm" type="button" data-gedit="${g.id}">Sửa</button>`+(g.auto?'':gioDel===g.id?`<span class="confirm">Xóa? <button class="btn solid sm" type="button" data-gdelok="${g.id}">Xóa</button><button class="btn sm" type="button" data-gdelno="1">Giữ</button></span>`:`<button class="btn sm" type="button" data-gdel="${g.id}">Xóa</button>`):`<button class="btn sm" type="button" data-gedit="${g.id}">Báo sửa</button>`}</td></tr>`;
+      <td class="ga"><button class="btn sm ${hid?'solid':''}" type="button" data-ghide="${esc(gKey(g))}" title="${hid?'Hiện lại đám giỗ này':'Ẩn đám giỗ này khỏi lịch của bạn'}">${hid?'Hiện':'Ẩn'}</button>${isAdmin()?`<button class="btn sm" type="button" data-gedit="${g.id}">Sửa</button>`+(g.auto?'':gioDel===g.id?`<span class="confirm">Xóa? <button class="btn solid sm" type="button" data-gdelok="${g.id}">Xóa</button><button class="btn sm" type="button" data-gdelno="1">Giữ</button></span>`:`<button class="btn sm" type="button" data-gdel="${g.id}">Xóa</button>`):`<button class="btn sm" type="button" data-gedit="${g.id}">Báo sửa</button>`}</td></tr>`;
   });
   $('gTable').innerHTML=h||'<tr><td colspan="5" class="meta">Chưa có ngày giỗ nào. Bấm "+ Thêm ngày giỗ" để nhập.</td></tr>';
   $('gAdd').textContent=isAdmin()?'+ Thêm ngày giỗ':'+ Gửi bổ sung ngày giỗ';
@@ -980,7 +994,10 @@ $('gSug').onclick=()=>{
     :'<li class="meta">Không còn ai có ngày mất dương lịch đầy đủ mà chưa có trong lịch.</li>';
   $('gSugBox').hidden=false;postHeight();};
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-gedit],[data-gdel],[data-gdelok],[data-gdelno],[data-gsug],[data-gyear]');if(!t)return;const d=t.dataset;
+  const t=e.target.closest('[data-gedit],[data-gdel],[data-gdelok],[data-gdelno],[data-gsug],[data-gyear],[data-ghide],[data-gshowhid],[data-gunhideall]');if(!t)return;const d=t.dataset;
+  if(d.ghide){const S=gioHidden();if(S.has(d.ghide)){S.delete(d.ghide);toast('Đã hiện lại.');}else{S.add(d.ghide);toast('Đã ẩn khỏi lịch của bạn. Người khác vẫn thấy bình thường.');}gioSetHidden(S);renderGio();return;}
+  if(d.gshowhid){gioShowHid=!gioShowHid;renderGio();return;}
+  if(d.gunhideall){gioSetHidden(new Set());gioShowHid=false;renderGio();toast('Đã hiện lại tất cả đám giỗ.');return;}
   if(d.gedit){gioDatalist();gioOpen(d.gedit);}
   else if(d.gdel){gioDel=d.gdel;renderGio();}
   else if(d.gdelno){gioDel=null;renderGio();}
@@ -993,7 +1010,8 @@ $('gIcs').onclick=()=>{
   const t=today0(),ly=AL.s2l(t.getDate(),t.getMonth()+1,t.getFullYear())[2],p2=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());
   const esc2=s=>String(s).replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
   let ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Gia pha ho Nguyen Dien Sanh//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:Lịch giỗ họ Nguyễn Diên Sanh'];
-  gioAll().forEach(g=>{for(let y=ly;y<ly+10;y++){const d=AL.gioDate(g.d,g.m,y);if(!d||d<t)continue;const e=new Date(d);e.setDate(e.getDate()+1);
+  const HID=gioHidden();
+  gioAll().filter(g=>!HID.has(gKey(g))).forEach(g=>{for(let y=ly;y<ly+10;y++){const d=AL.gioDate(g.d,g.m,y);if(!d||d<t)continue;const e=new Date(d);e.setDate(e.getDate()+1);
     ics.push('BEGIN:VEVENT','UID:'+g.id+'-'+y+'@giapha-diensanh','DTSTAMP:'+ymd(t)+'T000000Z','DTSTART;VALUE=DATE:'+ymd(d),'DTEND;VALUE=DATE:'+ymd(e),
       'SUMMARY:'+esc2('Giỗ '+gioNameOf(g)+' ('+g.d+'/'+g.m+' ÂL)'),'DESCRIPTION:'+esc2([g.host&&'Lo giỗ: '+g.host,g.place,g.note].filter(Boolean).join(' · ')),
       'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:'+esc2('Ngày mai giỗ '+gioNameOf(g)),'END:VALARM','END:VEVENT');}});
