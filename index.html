@@ -227,6 +227,11 @@ form.f .row{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:cen
 .mth.err{cursor:default}.mth.err::after{content:'Ảnh đang cập nhật';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;color:#7a5a2a;padding:2px}
 .mth.err img{display:none}
 .imged{position:relative;display:inline-block}
+.mth.ava{width:92px;height:116px;border:2px solid #c9a24f;box-shadow:0 0 0 3px #fff4dc}
+.mth.ava.sm{width:58px;height:72px;border-width:1px;box-shadow:none;flex:0 0 auto}
+.avhd{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}.avhd .big{margin:0}
+.avph{width:58px;height:72px;border:1px dashed #c9a24f;background:#faf3e0;display:flex;align-items:center;justify-content:center;color:#b9a06a;font-size:28px;flex:0 0 auto}
+.cinfo .nmw{display:flex;gap:10px;align-items:flex-start;flex:1 1 260px;min-width:0}.cinfo .nmw .nm{flex:1 1 auto}
 .imged .rm{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;border:0;background:#c4161c;color:#fff;font:700 12px/20px Arial;cursor:pointer;padding:0;z-index:2}
 .imged .new{position:absolute;left:2px;bottom:2px;background:#2e7d32;color:#fff;font-size:9px;padding:0 3px;border-radius:2px;z-index:2}
 .moimg-ed{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-d)}
@@ -346,7 +351,7 @@ footer a,footer .lk{color:#fff}
             <label>Đời<select id="flGen"></select></label>
             <label>Giới tính<select id="flSex"><option value="">Tất cả</option><option value="m">Nam</option><option value="f">Nữ</option></select></label>
             <label>Ngày mất<select id="flDied"><option value="">Tất cả</option><option value="y">Đã ghi ngày mất</option><option value="n">Chưa ghi ngày mất</option></select></label>
-            <label>Thông tin còn thiếu<select id="flMiss"><option value="">Không lọc</option><option value="born">Chưa có năm sinh</option><option value="gio">Có ngày mất, chưa ra ngày giỗ</option><option value="mo">Có ngày mất, chưa ghi mộ phần</option><option value="tho">Có ngày mất, chưa ghi nơi thờ cúng</option><option value="phu">Có ngày mất, chưa ghi người phụ trách</option><option value="img">Có ngày mất, chưa có ảnh mộ</option></select></label>
+            <label>Thông tin còn thiếu<select id="flMiss"><option value="">Không lọc</option><option value="born">Chưa có năm sinh</option><option value="gio">Có ngày mất, chưa ra ngày giỗ</option><option value="mo">Có ngày mất, chưa ghi mộ phần</option><option value="tho">Có ngày mất, chưa ghi nơi thờ cúng</option><option value="phu">Có ngày mất, chưa ghi người phụ trách</option><option value="img">Có ngày mất, chưa có ảnh mộ</option><option value="ava">Chưa có ảnh chân dung</option></select></label>
             <label class="chk"><input type="checkbox" id="flSp"> Gồm cả dâu / rể</label>
             <div class="row"><b id="flCount" style="color:var(--blue)"></b><span class="sp2"></span><button class="btn sm" type="button" id="flReset">Bỏ lọc</button><button class="btn sm" type="button" id="flCsv">Tải danh sách (mở bằng Excel)</button><button class="btn sm" type="button" id="flClose">Đóng</button></div>
           </form>
@@ -421,6 +426,8 @@ footer a,footer .lk{color:#fff}
           <p class="hint" id="spTitle" style="font-weight:700;color:var(--blue);margin-bottom:6px"></p>
           <form class="f" id="spForm" novalidate>
             <label class="full">Họ và tên<input id="spName" autocomplete="off"></label>
+            <div class="full moimg-ed"><span>Ảnh chân dung</span><div class="moimgs" id="spaImgs"></div>
+              <div class="imbar"><button class="btn sm" type="button" data-pick="spa" id="spaPick">+ Chọn ảnh</button><input type="file" id="spaImgIn" accept="image/*" hidden><small class="hint" id="spaImgHint"></small></div></div>
             <label>Sinh<input id="spBorn" autocomplete="off" placeholder="vd: 1952 hoặc 4/4/1952"></label>
             <label class="full">Ngày mất<span class="dcal"><input id="spDied" autocomplete="off" placeholder="vd: 21/7/1979"><select id="spDiedCal" aria-label="Loại lịch của ngày mất"><option value="duong">Dương lịch</option><option value="am">Âm lịch</option></select></span><small class="dconv" id="spDiedConv"></small></label>
             <label class="full">Mộ phần<input id="spMo" autocomplete="off" placeholder="vd: nghĩa trang họ, Diên Sanh"></label>
@@ -443,6 +450,8 @@ footer a,footer .lk{color:#fff}
           <p class="hint" id="fTitle" style="font-weight:700;color:var(--blue);margin-bottom:6px"></p>
           <form class="f" id="form" novalidate>
             <label class="full">Họ và tên<input id="fName" autocomplete="off" placeholder="Nguyễn Văn …"></label>
+            <div class="full moimg-ed"><span>Ảnh chân dung</span><div class="moimgs" id="faImgs"></div>
+              <div class="imbar"><button class="btn sm" type="button" data-pick="fa" id="faPick">+ Chọn ảnh</button><input type="file" id="faImgIn" accept="image/*" hidden><small class="hint" id="faImgHint"></small></div></div>
             <label>Giới tính<select id="fSex"><option value="m">Nam</option><option value="f">Nữ</option><option value="">Chưa rõ</option></select></label>
             <label id="fWithL">Con với<select id="fWith"></select></label>
             <label>Sinh<input id="fBorn" autocomplete="off" placeholder="vd: 2024"></label>
@@ -658,47 +667,49 @@ function xOf(id){return P[id]?pX(id):SPOUSE_BY_ID[id]?spX(id):{};}
 function moDL(x,who){const im=x.moImg||[];if(im.length)queueMicrotask(hydrateImgs);return (x.mo?`<dt>Mộ phần</dt><dd>${esc(x.mo)}</dd>`:'')+(im.length?`<dt>Ảnh mộ</dt><dd>${thumbsHTML(im,who)}</dd>`:'')+(x.tho?`<dt>Thờ cúng tại</dt><dd>${esc(x.tho)}</dd>`:'')+(x.phu?`<dt>Phụ trách</dt><dd>${esc(x.phu)}</dd>`:'');}
 
 /* ---------- ảnh mộ phần: thu nhỏ, mã hóa, lưu file riêng trong thư mục anh/ ---------- */
-const PENDING=new Map(),IMGC=new Map(),DELQ=new Set(),MAXIMG=4,EDIMG={f:[],sp:[]},EDORIG={f:[],sp:[]};
+const PENDING=new Map(),IMGC=new Map(),DELQ=new Set(),EDIMG={f:[],sp:[],fa:[],spa:[]},EDORIG={f:[],sp:[],fa:[],spa:[]};
+const ECFG={f:{max:4,px:1600,kind:'Ảnh mộ phần',ask:'ảnh mộ'},sp:{max:4,px:1600,kind:'Ảnh mộ phần',ask:'ảnh mộ'},fa:{max:1,px:900,kind:'Ảnh chân dung',ask:'ảnh chân dung'},spa:{max:1,px:900,kind:'Ảnh chân dung',ask:'ảnh chân dung'}};
 async function encBytes(u8){const k=await dataKey(RAW),v=rnd(12);return {v:toB64(v),c:toB64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:v},k,u8)))};}
 async function decBytes(e){const k=await dataKey(RAW);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(e.v)},k,fromB64(e.c)));}
 async function imgURL(f){if(IMGC.has(f))return IMGC.get(f);let u8=PENDING.get(f);
   if(!u8){const r=await fetch(f);if(!r.ok)throw new Error('http '+r.status);u8=await decBytes(await r.json());}
   const u=URL.createObjectURL(new Blob([u8],{type:'image/jpeg'}));IMGC.set(f,u);return u;}
-async function shrink(file){
+async function shrink(file,maxPx){
   let src;try{src=await createImageBitmap(file,{imageOrientation:'from-image'});}
   catch(_){const u=URL.createObjectURL(file);try{src=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u;});}finally{setTimeout(()=>URL.revokeObjectURL(u),1000);}}
-  const W=src.width||src.naturalWidth,H=src.height||src.naturalHeight,k=Math.min(1,1600/Math.max(W,H));
+  const W=src.width||src.naturalWidth,H=src.height||src.naturalHeight,k=Math.min(1,(maxPx||1600)/Math.max(W,H));
   const c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(src,0,0,c.width,c.height);
   const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.8));return {u8:new Uint8Array(await blob.arrayBuffer()),w:c.width,h:c.height};}
 function thumbsHTML(list,who){const set=list.map(i=>i.f).join('|');
-  return `<div class="moimgs">${list.map((i,k)=>`<button type="button" class="mth" data-img="${esc(i.f)}" data-set="${esc(set)}" data-who="${esc(who||'')}" aria-label="Xem ảnh mộ ${k+1}"><img alt="Ảnh mộ phần ${k+1}" data-src="${esc(i.f)}"></button>`).join('')}</div>`;}
+  return `<div class="moimgs">${list.map((i,k)=>`<button type="button" class="mth" data-img="${esc(i.f)}" data-set="${esc(set)}" data-who="${esc(who||'')}" data-kind="Ảnh mộ phần" aria-label="Xem ảnh mộ ${k+1}"><img alt="Ảnh mộ phần ${k+1}" data-src="${esc(i.f)}"></button>`).join('')}</div>`;}
 function hydrateImgs(){document.querySelectorAll('img[data-src]:not([src])').forEach(im=>{const f=im.dataset.src;im.setAttribute('src','data:,');
   imgURL(f).then(u=>{im.src=u;}).catch(()=>{const b=im.closest('.mth');if(b)b.classList.add('err');});});}
 /* xem ảnh lớn */
 let LB=null;
-function lbShow(set,i,who){LB={set,i,who};const f=set[i];$('lbCap').textContent=(who?who+' · ':'')+'Ảnh mộ phần '+(i+1)+'/'+set.length;$('lbPrev').hidden=$('lbNext').hidden=set.length<2;
+function lbShow(set,i,who,kind){LB={set,i,who,kind};const f=set[i];kind=kind||'Ảnh mộ phần';$('lbCap').textContent=(who?who+' · ':'')+kind+(set.length>1?' '+(i+1)+'/'+set.length:'');$('lbPrev').hidden=$('lbNext').hidden=set.length<2;
   imgURL(f).then(u=>{if(inFrame){window.open(u,'_blank');LB=null;return;}$('lbImg').src=u;$('lbox').hidden=false;$('lbClose').focus();}).catch(()=>toast('Ảnh vừa được đưa lên, vài phút nữa mới xem được. Thử lại sau.'));}
-function lbStep(d){if(!LB)return;LB.i=(LB.i+d+LB.set.length)%LB.set.length;lbShow(LB.set,LB.i,LB.who);}
+function lbStep(d){if(!LB)return;LB.i=(LB.i+d+LB.set.length)%LB.set.length;lbShow(LB.set,LB.i,LB.who,LB.kind);}
 $('lbClose').onclick=()=>{$('lbox').hidden=true;LB=null;};$('lbPrev').onclick=()=>lbStep(-1);$('lbNext').onclick=()=>lbStep(1);
 $('lbox').addEventListener('click',e=>{if(e.target.id==='lbox'){$('lbox').hidden=true;LB=null;}});
 document.addEventListener('keydown',e=>{if($('lbox').hidden)return;if(e.key==='Escape'){$('lbox').hidden=true;LB=null;}else if(e.key==='ArrowLeft')lbStep(-1);else if(e.key==='ArrowRight')lbStep(1);});
-document.addEventListener('click',e=>{const t=e.target.closest('.mth');if(!t||t.classList.contains('err')||e.target.closest('.rm'))return;const set=t.dataset.set.split('|');lbShow(set,Math.max(0,set.indexOf(t.dataset.img)),t.dataset.who);});
+document.addEventListener('click',e=>{const t=e.target.closest('.mth');if(!t||t.classList.contains('err')||e.target.closest('.rm'))return;const set=t.dataset.set.split('|');lbShow(set,Math.max(0,set.indexOf(t.dataset.img)),t.dataset.who,t.dataset.kind);});
 /* trình sửa ảnh trong biểu mẫu */
 function edImgs(pf,list){EDIMG[pf]=(list||[]).map(i=>({...i}));EDORIG[pf]=(list||[]).map(i=>i.f);renderEd(pf);}
-function renderEd(pf){const L=EDIMG[pf],set=L.map(i=>i.f).join('|');
-  $(pf+'Imgs').innerHTML=L.map((i,k)=>`<span class="imged"><button type="button" class="mth" data-img="${esc(i.f)}" data-set="${esc(set)}" aria-label="Xem ảnh ${k+1}"><img alt="Ảnh mộ ${k+1}" data-src="${esc(i.f)}"></button>${isAdmin()?`<button type="button" class="rm" data-imgrm="${pf}|${k}" aria-label="Bỏ ảnh ${k+1}">✕</button>`:''}${PENDING.has(i.f)?'<span class="new">mới</span>':''}</span>`).join('');
-  $(pf+'Pick').hidden=!isAdmin()||L.length>=MAXIMG;
-  $(pf+'ImgHint').textContent=!isAdmin()?'Gửi ảnh mộ qua Zalo cho trưởng họ để được đưa lên.':L.length>=MAXIMG?'Tối đa '+MAXIMG+' ảnh mỗi người.':'Tối đa '+MAXIMG+' ảnh. Ảnh được thu nhỏ và mã hóa trước khi lưu.';
+function renderEd(pf){const L=EDIMG[pf],set=L.map(i=>i.f).join('|'),C=ECFG[pf],MAXIMG=C.max,av=C.max===1;
+  $(pf+'Imgs').innerHTML=L.map((i,k)=>`<span class="imged"><button type="button" class="mth${av?' ava sm':''}" data-img="${esc(i.f)}" data-set="${esc(set)}" data-kind="${C.kind}" aria-label="Xem ảnh ${k+1}"><img alt="${C.kind} ${k+1}" data-src="${esc(i.f)}"></button>${isAdmin()?`<button type="button" class="rm" data-imgrm="${pf}|${k}" aria-label="Bỏ ảnh ${k+1}">✕</button>`:''}${PENDING.has(i.f)?'<span class="new">mới</span>':''}</span>`).join('');
+  $(pf+'Pick').hidden=!isAdmin()||(!av&&L.length>=MAXIMG);if(av)$(pf+'Pick').textContent=L.length?'Đổi ảnh':'+ Chọn ảnh';
+  $(pf+'ImgHint').textContent=!isAdmin()?'Gửi '+C.ask+' qua Zalo cho trưởng họ để được đưa lên.':av?'Nên chọn ảnh rõ mặt, đứng thẳng. Ảnh được thu nhỏ và mã hóa trước khi lưu.':L.length>=MAXIMG?'Tối đa '+MAXIMG+' ảnh mỗi người.':'Tối đa '+MAXIMG+' ảnh. Ảnh được thu nhỏ và mã hóa trước khi lưu.';
   hydrateImgs();postHeight();}
 function edCancel(pf){EDIMG[pf].forEach(i=>{if(!EDORIG[pf].includes(i.f))PENDING.delete(i.f);});EDIMG[pf]=[];}
 function edCommit(pf){const keep=new Set(EDIMG[pf].map(i=>i.f));EDORIG[pf].forEach(f=>{if(!keep.has(f)){if(PENDING.has(f))PENDING.delete(f);else DELQ.add(f);}});return EDIMG[pf].slice();}
 document.addEventListener('click',e=>{const p=e.target.closest('[data-pick]');if(p){$(p.dataset.pick+'ImgIn').click();return;}
   const r=e.target.closest('[data-imgrm]');if(r){const [pf,k]=r.dataset.imgrm.split('|');const it=EDIMG[pf].splice(+k,1)[0];if(it&&!EDORIG[pf].includes(it.f))PENDING.delete(it.f);renderEd(pf);}});
-['f','sp'].forEach(pf=>$(pf+'ImgIn').addEventListener('change',async e=>{
-  const files=[...e.target.files];e.target.value='';if(!files.length||!isAdmin())return;
-  const room=MAXIMG-EDIMG[pf].length;if(files.length>room)toast('Chỉ thêm được '+room+' ảnh nữa.');
+['f','sp','fa','spa'].forEach(pf=>$(pf+'ImgIn').addEventListener('change',async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length||!isAdmin())return;const C=ECFG[pf];
+  if(C.max===1&&EDIMG[pf].length){const old=EDIMG[pf].splice(0,1)[0];if(old&&!EDORIG[pf].includes(old.f))PENDING.delete(old.f);}
+  const room=C.max-EDIMG[pf].length;if(files.length>room)toast('Chỉ thêm được '+room+' ảnh nữa.');
   $(pf+'ImgHint').textContent='Đang xử lý ảnh…';
-  for(const file of files.slice(0,room)){try{const {u8,w,h}=await shrink(file);const f='anh/'+uid('m')+'.enc';PENDING.set(f,u8);EDIMG[pf].push({f,w,h,at:new Date().toISOString().slice(0,10)});}
+  for(const file of files.slice(0,room)){try{const {u8,w,h}=await shrink(file,C.px);const f='anh/'+uid('m')+'.enc';PENDING.set(f,u8);EDIMG[pf].push({f,w,h,at:new Date().toISOString().slice(0,10)});}
     catch(_){toast('Không đọc được ảnh '+file.name+'. Hãy chọn ảnh JPG hoặc PNG.');}}
   renderEd(pf);}));
 async function ghDel(path,msg){
@@ -707,7 +718,9 @@ async function ghDel(path,msg){
   const h={Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
   const g=await ghFetch(api+'?ref='+encodeURIComponent(c.branch)+'&t='+Date.now(),{headers:h,cache:'no-store'});if(g.status===404)return;if(!g.ok)throw new Error('get '+g.status);
   const r=await ghFetch(api,{method:'DELETE',headers:h,body:JSON.stringify({message:msg,sha:(await g.json()).sha,branch:c.branch})});if(!r.ok)throw new Error('del '+r.status);}
-function imgRefs(){const S=new Set();[DATA.px,DATA.spx].forEach(o=>o&&Object.values(o).forEach(x=>(x.moImg||[]).forEach(i=>S.add(i.f))));return S;}
+function avaHTML(x,who,sm){const a=(x.ava||[])[0];if(!a)return sm?'<span class="avph" aria-hidden="true">☺</span>':'';queueMicrotask(hydrateImgs);
+  return `<button type="button" class="mth ava${sm?' sm':''}" data-img="${esc(a.f)}" data-set="${esc(a.f)}" data-who="${esc(who||'')}" data-kind="Ảnh chân dung" aria-label="Xem ảnh chân dung ${esc(who||'')}"><img alt="Ảnh chân dung ${esc(who||'')}" data-src="${esc(a.f)}"></button>`;}
+function imgRefs(){const S=new Set();[DATA.px,DATA.spx].forEach(o=>o&&Object.values(o).forEach(x=>[...(x.moImg||[]),...(x.ava||[])].forEach(i=>S.add(i.f))));return S;}
 
 /* ---------- cột phải: 8 chi + con ---------- */
 function countDesc(id){let n=0;(KIDS[id]||[]).forEach(k=>{n+=1+countDesc(k);});return n;}
@@ -798,7 +811,7 @@ function openFlt(pre){
 function fltRows(){
   const sc=$('flScope').value||'I1',g=+$('flGen').value||0,sx=$('flSex').value,dd=$('flDied').value,ms=$('flMiss').value,wsp=$('flSp').checked,out=[];
   const ok=r=>{if(sx&&(sx==='f')!==r.fem)return false;if(dd==='y'&&!r.d)return false;if(dd==='n'&&r.d)return false;
-    if(ms==='born'&&r.b)return false;if(ms&&ms!=='born'){if(!r.d)return false;if(ms==='gio'?!!gioFor(r.id):ms==='img'?!!(r.x.moImg&&r.x.moImg.length):!!r.x[ms])return false;}return true;};
+    if(ms==='born'&&r.b)return false;if(ms==='ava'&&r.x.ava&&r.x.ava.length)return false;if(ms&&ms!=='born'&&ms!=='ava'){if(!r.d)return false;if(ms==='gio'?!!gioFor(r.id):ms==='img'?!!(r.x.moImg&&r.x.moImg.length):!!r.x[ms])return false;}return true;};
   scopeIds(sc).forEach(id=>{const p=P[id];if(g&&p.g!==g)return;
     const r={k:'p',id,n:p.n,g:p.g,c:p.c,b:p.b,d:p.d,x:pX(id),fem:isFem(p),rel:p.f&&P[p.f]?'Con '+P[p.f].n:CHI.includes(id)?'Con cụ Tế':''};if(ok(r))out.push(r);
     if(wsp)(SP[id]||[]).filter(s=>s.n&&s.i).forEach(s=>{const q={k:'s',id:s.i,n:s.n,g:p.g,c:p.c,b:s.b,d:s.d,x:spX(s.i),fem:!isFem(p),rel:spRole(s.i)+' · '+(isFem(p)?'chồng':'vợ')+' của '+p.n};if(ok(q))out.push(q);});});
@@ -822,8 +835,8 @@ $('flClose').onclick=()=>{$('fltBox').hidden=true;$('btnFlt').setAttribute('aria
 $('flReset').onclick=()=>{$('flScope').value='I1';['flGen','flSex','flDied','flMiss'].forEach(id=>$(id).value='');$('flSp').checked=false;renderFlt();};
 $('flCsv').onclick=()=>{
   const q=v=>{v=String(v??'');return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
-  const L=[['Mã','Họ tên','Vai trò','Giới tính','Đời','Chi','Quan hệ','Sinh','Mất','Ngày giỗ (ÂL)','Mộ phần','Số ảnh mộ','Thờ cúng tại','Người phụ trách','Ghi chú']];
-  fltRows().forEach(r=>L.push([r.id,r.n,r.k==='s'?spRole(r.id):'Con cháu',r.fem?'Nữ':'Nam',r.g,CHI.indexOf(r.c)+1,r.rel,r.b||'',r.d?deathLong(r.d):'',gioTxt(r.id),r.x.mo||'',(r.x.moImg||[]).length||'',r.x.tho||'',r.x.phu||'',r.k==='s'?(r.x.note||''):(NOTES[r.id]||'')]));
+  const L=[['Mã','Họ tên','Vai trò','Giới tính','Đời','Chi','Quan hệ','Sinh','Mất','Ngày giỗ (ÂL)','Có ảnh chân dung','Mộ phần','Số ảnh mộ','Thờ cúng tại','Người phụ trách','Ghi chú']];
+  fltRows().forEach(r=>L.push([r.id,r.n,r.k==='s'?spRole(r.id):'Con cháu',r.fem?'Nữ':'Nam',r.g,CHI.indexOf(r.c)+1,r.rel,r.b||'',r.d?deathLong(r.d):'',gioTxt(r.id),(r.x.ava||[]).length?'Có':'',r.x.mo||'',(r.x.moImg||[]).length||'',r.x.tho||'',r.x.phu||'',r.k==='s'?(r.x.note||''):(NOTES[r.id]||'')]));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
   const t=new Date(),p2=n=>String(n).padStart(2,'0');a.download=`gia-pha-loc-${p2(t.getDate())}${p2(t.getMonth()+1)}${t.getFullYear()}.csv`;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);toast('Đã tải danh sách '+(L.length-1)+' người. Mở bằng Excel.');};
@@ -839,7 +852,7 @@ function parentName(p){
 function showProf(id){
   const p=P[id];if(!p){$('prof').innerHTML='';return;}selSp=null;{const hh=$('prof').closest('section').querySelector('h2');if(hh)hh.textContent='Hồ sơ';}
   const kids=KIDS[id]||[];const sps=(SP[id]||[]).filter(s=>s.n);
-  let h=`<div class="big">${esc(p.n)}</div><dl>`;
+  const ax=pX(id);let h=(ax.ava&&ax.ava.length?`<div class="avhd">${avaHTML(ax,p.n)}<div class="big">${esc(p.n)}</div></div>`:`<div class="big">${esc(p.n)}</div>`)+`<dl>`;
   h+=`<dt>Đời</dt><dd>${p.g} (${han(p.g)}世) · chi thứ ${CHI.indexOf(p.c)+1}</dd>`;
   h+=`<dt>Mã</dt><dd>${esc(p.i)}</dd>`;
   if(p.b)h+=`<dt>Sinh</dt><dd>${esc(p.b)}</dd>`;
@@ -875,7 +888,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function openForm(mode,target){
   const p=P[target];if(!p)return;form={mode,target};
   $('formCard').hidden=false;$('form').reset();$('fDiedConv').textContent='';$('fOut').hidden=true;$('fErr').textContent='';
-  $('fFrom').parentElement.hidden=isAdmin();edImgs('f',mode==='fix'?pX(target).moImg:[]);
+  $('fFrom').parentElement.hidden=isAdmin();edImgs('f',mode==='fix'?pX(target).moImg:[]);edImgs('fa',mode==='fix'?pX(target).ava:[]);
   const spLabel=$('fSpL').firstChild;
   if(mode==='add'){
     $('fTitle').textContent=(isAdmin()?'Thêm con cho ':'Gửi bổ sung con cho ')+p.n;
@@ -893,7 +906,7 @@ function openForm(mode,target){
   $('formCard').querySelector('.hint').textContent=isAdmin()?'Thay đổi hiện ngay trên trang này. Bấm "Lưu lên GitHub" ở thanh vàng để mọi người cùng thấy.':'Trang không tự lưu. Bấm "Tạo tin nhắn", rồi dán gửi trưởng họ qua Zalo hoặc Messenger.';
   scrollToEl($('formCard'));setTimeout(()=>$('fName').focus({preventScroll:true}),50);postHeight();
 }
-$('fCancel').onclick=()=>{edCancel('f');form=null;$('formCard').hidden=true;postHeight();};
+$('fCancel').onclick=()=>{edCancel('f');edCancel('fa');form=null;$('formCard').hidden=true;postHeight();};
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();if(!form)return;
   const p=P[form.target];const v=k=>k==='fDied'?getDied('fDied'):$(k).value.trim();
@@ -920,7 +933,7 @@ function adminApply(mode,p,v){
     DATA.P.push([id,v('fName'),v('fBorn'),v('fDied'),p.i,$('fWith').value,p.g+1,p.c]);
     if(v('fSpouse'))v('fSpouse').split(';').map(s=>s.trim()).filter(Boolean).forEach(n=>DATA.S.push([uid('S'),n,'','',id]));
     if(v('fNote'))DATA.notes[id]=v('fNote');
-    setX('px',id,{mo:v('fMo'),tho:v('fTho'),phu:v('fPhu'),sex:$('fSex').value,moImg:edCommit('f')});
+    setX('px',id,{mo:v('fMo'),tho:v('fTho'),phu:v('fPhu'),sex:$('fSex').value,moImg:edCommit('f'),ava:edCommit('fa')});
     collapsed.delete(p.i);sel=id;hl=id;
     toast('Đã thêm '+v('fName')+'. Nhớ bấm "Lưu lên GitHub".');
   }else{
@@ -934,14 +947,14 @@ function adminApply(mode,p,v){
     const kept=have.slice(want.length).length-drop.length;
     DATA.S=DATA.S.filter(r=>!drop.includes(r));
     if(v('fNote'))DATA.notes[p.i]=v('fNote');else delete DATA.notes[p.i];
-    setX('px',p.i,{mo:v('fMo'),tho:v('fTho'),phu:v('fPhu'),sex:$('fSex').value,moImg:edCommit('f')});
+    setX('px',p.i,{mo:v('fMo'),tho:v('fTho'),phu:v('fPhu'),sex:$('fSex').value,moImg:edCommit('f'),ava:edCommit('fa')});
     toast(kept?'Đã lưu. Giữ lại '+kept+' hôn phối vì còn con gắn với họ.':'Đã lưu thay đổi. Nhớ bấm "Lưu lên GitHub".');
   }
   form=null;$('formCard').hidden=true;setDirty(dirty+1);rebuild();renderAll();
 }
 function adminDelete(id){
   if((KIDS[id]||[]).length)return;
-  const p=P[id];DATA.P=DATA.P.filter(r=>r[0]!==id);DATA.S=DATA.S.filter(r=>r[4]!==id);delete DATA.notes[id];if(DATA.px){(pX(id).moImg||[]).forEach(i=>DELQ.add(i.f));delete DATA.px[id];}
+  const p=P[id];DATA.P=DATA.P.filter(r=>r[0]!==id);DATA.S=DATA.S.filter(r=>r[4]!==id);delete DATA.notes[id];if(DATA.px){[...(pX(id).moImg||[]),...(pX(id).ava||[])].forEach(i=>DELQ.add(i.f));delete DATA.px[id];}
   confirmDel=null;sel=p.f||cur;setDirty(dirty+1);rebuild();renderAll();toast('Đã xóa '+p.n+'. Nhớ bấm "Lưu lên GitHub".');
 }
 
@@ -1238,7 +1251,7 @@ function spKids(sid){return DATA.P.filter(r=>r[5]===sid).map(r=>r[0]).filter(id=
 function spLink(s){return s.i?`<button class="lk" type="button" data-sp="${esc(s.i)}">${esc(s.n)}</button>`:esc(s.n);}
 function showSpouse(sid){
   const s=SPOUSE_BY_ID[sid];if(!s){return;}selSp=sid;const h=P[s.of],x=spX(sid),kids=spKids(sid),role=spRole(sid);
-  let o=`<div class="big">${esc(s.n)} <span class="mk sp">${role}</span></div><dl>`;
+  let o=(x.ava&&x.ava.length?`<div class="avhd">${avaHTML(x,s.n)}<div class="big">${esc(s.n)} <span class="mk sp">${role}</span></div></div>`:`<div class="big">${esc(s.n)} <span class="mk sp">${role}</span></div>`)+`<dl>`;
   o+=`<dt>${role==='Dâu'?'Chồng':'Vợ'}</dt><dd>${h?`<button class="lk" type="button" data-p="${h.i}">${esc(h.n)}</button> <span class="meta">(đời ${h.g})</span>`:'—'}</dd>`;
   if(s.b)o+=`<dt>Sinh</dt><dd>${esc(s.b)}</dd>`;if(s.d)o+=`<dt>Mất</dt><dd>${esc(deathLong(s.d))}</dd>`;
   if(gioTxt(sid))o+=`<dt>Ngày giỗ</dt><dd>${esc(gioTxt(sid))}</dd>`;
@@ -1256,11 +1269,11 @@ function openSp(mode,target){ // mode 'fix' (target=spouse id) | 'add' (target=m
   if(mode==='add'){const p=P[target];$('spTitle').textContent=(isAdmin()?'Thêm ':'Gửi bổ sung ')+(isFem(p)?'chồng':'vợ')+' cho '+p.n;}
   else{const s=SPOUSE_BY_ID[target],x=spX(target);$('spTitle').textContent=(isAdmin()?'Sửa ':'Báo sửa ')+spRole(target).toLowerCase()+' '+s.n;
     $('spName').value=s.n||'';$('spBorn').value=s.b||'';setDied('spDied',s.d||'');$('spQue').value=x.que||'';$('spPa').value=x.pa||'';$('spNote').value=x.note||'';$('spMo').value=x.mo||'';$('spTho').value=x.tho||'';$('spPhu').value=x.phu||'';}
-  $('spFrom').parentElement.hidden=isAdmin();edImgs('sp',mode==='fix'?spX(target).moImg:[]);
+  $('spFrom').parentElement.hidden=isAdmin();edImgs('sp',mode==='fix'?spX(target).moImg:[]);edImgs('spa',mode==='fix'?spX(target).ava:[]);
   $('spSave').textContent=isAdmin()?'Lưu':'Tạo tin nhắn';
   scrollToEl($('spCard'));setTimeout(()=>$('spName').focus({preventScroll:true}),50);postHeight();
 }
-$('spCancel').onclick=()=>{edCancel('sp');$('spCard').hidden=true;spEdit=null;postHeight();};
+$('spCancel').onclick=()=>{edCancel('sp');edCancel('spa');$('spCard').hidden=true;spEdit=null;postHeight();};
 $('spForm').addEventListener('submit',async e=>{
   e.preventDefault();if(!spEdit)return;const v=k=>k==='spDied'?getDied('spDied'):$(k).value.trim();
   if(!v('spName')){$('spErr').textContent='Cần nhập họ và tên.';return;}
@@ -1269,7 +1282,7 @@ $('spForm').addEventListener('submit',async e=>{
     let sid;
     if(spEdit.mode==='add'){sid=uid('S');DATA.S.push([sid,v('spName'),v('spBorn'),v('spDied'),spEdit.target]);}
     else{sid=spEdit.target;const row=DATA.S.find(r=>r[0]===sid);row[1]=v('spName');row[2]=v('spBorn');row[3]=v('spDied');}
-    extra.moImg=edCommit('sp');setX('spx',sid,extra);
+    extra.moImg=edCommit('sp');extra.ava=edCommit('spa');setX('spx',sid,extra);
     $('spCard').hidden=true;spEdit=null;setDirty(dirty+1);rebuild();renderAll();showSpouse(sid);toast('Đã lưu. Nhớ bấm "Lưu lên GitHub".');return;}
   const tgt=spEdit.mode==='add'?P[spEdit.target]:P[SPOUSE_BY_ID[spEdit.target].of];
   const L=['[GIA PHẢ DIÊN SANH] '+(spEdit.mode==='add'?'THÊM HÔN PHỐI':'SỬA THÔNG TIN DÂU/RỂ'),
@@ -1285,7 +1298,7 @@ document.addEventListener('click',e=>{
   else if(d.spadd)openSp('add',d.spadd);
   else if(d.spdel){spDel=d.spdel;showSpouse(d.spdel);}
   else if(d.spdelno){spDel=null;showSpouse(selSp);}
-  else if(d.spdelok){const sid=d.spdelok,h=SPOUSE_BY_ID[sid]?.of;DATA.S=DATA.S.filter(r=>r[0]!==sid);if(DATA.spx){(spX(sid).moImg||[]).forEach(i=>DELQ.add(i.f));delete DATA.spx[sid];}spDel=null;selSp=null;
+  else if(d.spdelok){const sid=d.spdelok,h=SPOUSE_BY_ID[sid]?.of;DATA.S=DATA.S.filter(r=>r[0]!==sid);if(DATA.spx){[...(spX(sid).moImg||[]),...(spX(sid).ava||[])].forEach(i=>DELQ.add(i.f));delete DATA.spx[sid];}spDel=null;selSp=null;
     setDirty(dirty+1);rebuild();renderAll();if(h)showProf(h);toast('Đã xóa. Nhớ bấm "Lưu lên GitHub".');}
 });
 
@@ -1384,7 +1397,7 @@ function renderCInfo(){
   if(id==='I1'){box.innerHTML=`<div class="nm">Cụ Tế · Nguyễn Văn Liên<small>Thủy tổ · Đời 1 · Đỗ cử nhân · Hưởng thọ 85 tuổi · Giỗ 12/3 ÂL</small></div>
     <dl><dt>Các bà</dt><dd>Phan Thị Nhạn, Nguyễn Thị Đội, Phan Thị Khâm, Võ Thị Hằng</dd><dt>Con trai</dt><dd>8 chi phái</dd><dt>Hậu duệ</dt><dd>${descCount('I1')} người trên phả</dd></dl>`;return;}
   const p=P[id],sps=(SP[id]||[]).filter(s=>s.n),kids=KIDS[id]||[];
-  let h=`<div class="nm">${esc(p.n)}<small>Đời ${p.g} (${han(p.g)}世) · chi thứ ${CHI.indexOf(p.c)+1} · mã ${esc(p.i)}</small></div><dl>`;
+  let h=`<div class="nmw">${avaHTML(pX(id),p.n,true)}<div class="nm">${esc(p.n)}<small>Đời ${p.g} (${han(p.g)}世) · chi thứ ${CHI.indexOf(p.c)+1} · mã ${esc(p.i)}</small></div></div><dl>`;
   if(p.b)h+=`<dt>Sinh</dt><dd>${esc(p.b)}</dd>`;if(p.d)h+=`<dt>Mất</dt><dd>${esc(deathLong(p.d))}</dd>`;
   if(gioTxt(id))h+=`<dt>Ngày giỗ</dt><dd>${esc(gioTxt(id))}</dd>`;
   h+=moDL(pX(id),p.n);
