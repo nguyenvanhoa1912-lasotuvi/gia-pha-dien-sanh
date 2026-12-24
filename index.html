@@ -631,7 +631,11 @@ function rebuild(){
 }
 function start(){
   rebuild();
-  $('tt').innerHTML=DATA.tt||'';$('tt').hidden=true; /* bài Thế phổ tự chỉ hiện khi bấm menu */
+  $('tt').innerHTML=DATA.tt||'';$('tt').hidden=true;
+  {const OLD=/^(https?:)?\/\/([a-z0-9-]+\.)*honguyendiensanh-ht\.com(\/|$|\?|#)/i;let nA=0,nI=0;
+   $('tt').querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href');if(!OLD.test(h))return;nA++;const m=h.match(/personID=(I\d+)/i);a.setAttribute('href','#'+(m?m[1]:'pha-he'));a.removeAttribute('target');});
+   $('tt').querySelectorAll('img[src]').forEach(i=>{if(OLD.test(i.getAttribute('src'))){nI++;i.remove();}});
+   if(nA||nI)console.info('Thế phổ tự: đã đổi '+nA+' liên kết, bỏ '+nI+' ảnh từ tên miền cũ');} /* bài Thế phổ tự chỉ hiện khi bấm menu */
   $('lockWrap').hidden=true;$('app').hidden=false;$('q').disabled=false;$('logout').hidden=false;
   $('adminBar').hidden=!isAdmin();
   setView(VIEW);renderAll();
