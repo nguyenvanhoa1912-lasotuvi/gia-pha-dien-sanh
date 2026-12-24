@@ -284,7 +284,6 @@ footer a,footer .lk{color:#fff}
       <li><a href="#thuy-to" data-go="thuy-to">Thủy tổ</a></li>
       <li><a href="#pha-he" data-go="pha-he" class="on">Gia phả</a></li>
       <li><a href="#ngay-gio" data-go="ngay-gio">Ngày giỗ</a></li>
-      <li><a href="https://honguyendiensanh-ht.com/" target="_blank" rel="noopener">Phả gốc TNG</a></li>
     </ul>
   </nav>
   <div class="bar"><div class="wrap">
@@ -512,7 +511,7 @@ footer a,footer .lk{color:#fff}
 
 <footer>
   <div class="wrap">
-    <span>Họ Nguyễn Diên Sanh · Dữ liệu chép từ gia phả TNG ngày 19/10/2026 · Đời tính từ thủy tổ là đời 1</span>
+    <span>Họ Nguyễn Diên Sanh · Dữ liệu ban đầu chép từ phả gốc TNG ngày 19/10/2026 · Đời tính từ thủy tổ là đời 1</span>
     <span><a href="https://honguyendiensanh-ht.blogspot.com/" target="_top">Blog họ</a> · <button type="button" class="lk" id="logout" hidden>Khóa lại trên thiết bị này</button></span>
   </div>
 </footer>
@@ -857,7 +856,6 @@ function showProf(id){
   }else{
     h+=`<div class="actions"><button class="btn solid sm" type="button" data-add="${id}">+ Bổ sung con</button><button class="btn sm" type="button" data-fix="${id}">Báo sửa</button><button class="btn sm" type="button" data-spadd="${id}">+ ${isFem(p)?'Chồng':'Vợ'}</button></div>`;
   }
-  if(/^I\d+$/.test(p.i))h+=`<div class="note"><a href="https://honguyendiensanh-ht.com/getperson.php?personID=${p.i}&tree=default" target="_blank" rel="noopener">Mở hồ sơ trên phả gốc ↗</a></div>`;
   $('prof').innerHTML=h;
 }
 function goTo(id){
@@ -1247,7 +1245,6 @@ function showSpouse(sid){
   o+=`<div class="actions">`+(isAdmin()?`<button class="btn sm" type="button" data-spfix="${esc(sid)}">Sửa</button>`+(kids.length?'':`<button class="btn sm" type="button" data-spdel="${esc(sid)}">Xóa</button>`)
      :`<button class="btn sm" type="button" data-spfix="${esc(sid)}">Báo sửa</button>`)+`</div>`;
   if(spDel===sid)o+=`<div class="confirm">Xóa ${esc(s.n)} khỏi hôn phối của ${esc(h?h.n:'')}? <button class="btn solid sm" type="button" data-spdelok="${esc(sid)}">Xóa</button><button class="btn sm" type="button" data-spdelno="1">Giữ lại</button></div>`;
-  if(/^I\d+$/.test(sid))o+=`<div class="note"><a href="https://honguyendiensanh-ht.com/getperson.php?personID=${sid}&tree=default" target="_blank" rel="noopener">Mở hồ sơ trên phả gốc ↗</a></div>`;
   $('prof').innerHTML=o;$('prof').closest('section').querySelector('h2').textContent='Hồ sơ '+role.toLowerCase();postHeight();
 }
 function openSp(mode,target){ // mode 'fix' (target=spouse id) | 'add' (target=member id)
